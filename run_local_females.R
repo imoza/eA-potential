@@ -142,8 +142,8 @@ ci_eA <- compute_boot_ci(pool, value_col = "eA", n_rep = 300, block_len = 5, see
 ci_direct <- compute_boot_ci(pool, value_col = "direct", n_rep = 300, block_len = 5, seed = 2025)
 ci_compr  <- compute_boot_ci(pool, value_col = "compression", n_rep = 300, block_len = 5, seed = 2025)
 
-# ---- Figure 2 ----
-fig2 <- ggplot() +
+# ---- Figure 1 ----
+fig1 <- ggplot() +
   geom_line(data = pool, aes(Year, eA, group = Country), colour = "grey70", alpha = 0.4) +
   geom_ribbon(data = ci_eA, aes(Year, ymin = ci_low, ymax = ci_high), alpha = 0.15) +
   geom_ribbon(data = agg, aes(Year, ymin = q25_eA, ymax = q75_eA), alpha = 0.2) +
@@ -155,14 +155,14 @@ fig2 <- ggplot() +
 
 if(nrow(br_pooled)){
   for(i in 1:nrow(br_pooled)){
-    fig2 <- fig2 + geom_vline(xintercept = br_pooled$pooled_median[i], linetype = "dashed", alpha = 0.8)
+    fig1 <- fig1 + geom_vline(xintercept = br_pooled$pooled_median[i], linetype = "dashed", alpha = 0.8)
   }
 }
 
 
-ggsave("Figure2_eA_levels_breaks_female.png", fig2, width = 7, height = 7, dpi = 300)
+ggsave("Figure1_eA_levels_breaks_female.png", fig1, width = 7, height = 7, dpi = 300)
 
-# ---- Figure 3 ----
+# ---- Figure 2 ----
 comp_long <- pool %>%
   pivot_longer(cols = c(direct, compression), names_to = "component", values_to = "value")
 
@@ -178,7 +178,7 @@ ci_comp <- bind_rows(
   ci_compr  %>% mutate(component = "compression")
 )
 
-fig3 <- ggplot() +
+fig2 <- ggplot() +
   geom_hline(yintercept=0, colour="grey70") +
   geom_line(data = comp_long, aes(Year, value, group = Country), colour = "grey75", alpha = 0.3) +
   geom_ribbon(data = ci_comp, aes(Year, ymin = ci_low, ymax = ci_high), alpha = 0.15) +
@@ -190,24 +190,24 @@ fig3 <- ggplot() +
   theme_minimal(base_size = 12) +
   theme(legend.position = "none")
 
-ggsave("Figure3_eA_decomposition_female.png", fig3, width = 7, height = 5, dpi = 300)
+ggsave("Figure2_eA_decomposition_female.png", fig2, width = 7, height = 5, dpi = 300)
 
-# ---- Figure 4 ----
+# ---- Figure 3 ----
 Ae_only <- Ae %>% 
   dplyr::select(Year, A_type, A_value, eA, Country)
 
-fig4 <- ggplot(Ae_only, aes(A_value, eA)) +
+fig3 <- ggplot(Ae_only, aes(A_value, eA)) +
   geom_point(alpha = 0.3, colour = "grey40") +
   geom_smooth(method = "lm", formula = y ~ poly(x, 2), se = TRUE) +
   facet_wrap(~A_type, ncol = 1, scales = "free") +
   labs(x = "A(t) (years)", y = "e(A,t) (years)") +
   theme_minimal(base_size = 12)
 
-ggsave("Figure4_A_vs_eA_female.png", fig4, width = 7, height = 7, dpi = 300)
+ggsave("Figure3_A_vs_eA_female.png", fig3, width = 7, height = 7, dpi = 300)
 
 cat("Saved:\n",
-    "- Figure2_eA_levels_breaks_female.png\n",
-    "- Figure3_eA_decomposition_female.png\n",
-    "- Figure4_A_vs_eA_female.png\n",
+    "- Figure1_eA_levels_breaks_female.png\n",
+    "- Figure2_eA_decomposition_female.png\n",
+    "- Figure3_A_vs_eA_female.png\n",
     "- Table_S1_breaks_female.csv\n", sep="")
 
